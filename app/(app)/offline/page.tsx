@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { clearOffline, removeOffline, useOfflineItems } from "@/components/offline/use-offline";
 import { useOnline } from "@/components/offline/offline-manager";
+import { StudyBuddy } from "@/components/offline/study-buddy";
 import { formatBytes, totalBytes } from "@/lib/offline/items";
 
 export default function OfflinePage() {
@@ -23,6 +24,8 @@ export default function OfflinePage() {
           Use &ldquo;Download for offline&rdquo; on a notebook or lesson to read it without internet. {formatBytes(totalBytes(items))} used on this device.
         </p>
       </div>
+
+      <StudyBuddy />
 
       {!online && (
         <Card className="flex items-center gap-2 p-3 text-sm font-semibold bg-amber-500/10 border-amber-500/30">
