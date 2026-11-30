@@ -28,8 +28,16 @@ let appCheckStarted = false;
 async function ensureAppCheck(app: FirebaseApp): Promise<void> {
   if (appCheckStarted) return;
   appCheckStarted = true;
-  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-  if (!siteKey) return; // App Check enforcement must then be relaxed in the Firebase console.
+  const isDev = process.env.NODE_ENV !== "production";
+  let siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+  if (isDev) {
+    // Development only (stripped from production builds): Firebase prints a debug token in the
+    // console. Register it under Console > App Check > Apps > Manage debug tokens.
+    (globalThis as { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    siteKey = siteKey || "debug-placeholder";
+  }
+  // Production without a site key: AI Logic enforcement must be set to Unenforced in the console.
+  if (!siteKey) return;
   try {
     const { initializeAppCheck, ReCaptchaV3Provider } = await import("firebase/app-check");
     initializeAppCheck(app, { provider: new ReCaptchaV3Provider(siteKey), isTokenAutoRefreshEnabled: true });
@@ -56,8 +64,14 @@ function getModel(pref: HybridPreference): Promise<GenerativeModel> {
 }
 
 interface PromptApi {
-  availability: () => Promise<string>;
+  availability: (options?: unknown) => Promise<string>;
 }
+
+// Chrome warns (and may report "unavailable") when the languages are not declared.
+const AVAILABILITY_OPTIONS = {
+  expectedInputs: [{ type: "text", languages: ["en"] }],
+  expectedOutputs: [{ type: "text", languages: ["en"] }],
+};
 
 /** What Chrome says about the built-in model on this device. */
 export async function getDeviceStatus(): Promise<DeviceStatus> {
@@ -65,7 +79,12 @@ export async function getDeviceStatus(): Promise<DeviceStatus> {
   const api = (globalThis as unknown as { LanguageModel?: PromptApi }).LanguageModel;
   if (!api) return "unsupported";
   try {
-    const s = await api.availability();
+    let s: string;
+    try {
+      s = await api.availability(AVAILABILITY_OPTIONS);
+    } catch {
+      s = await api.availability(); // older Chrome builds reject unknown options
+    }
     return s === "available" || s === "downloadable" || s === "downloading" ? s : "unavailable";
   } catch {
     return "unavailable";
@@ -81,10 +100,11 @@ export async function prepareOnDevice(onProgress?: (fraction: number) => void): 
   await model.initializeDeviceModel(onProgress);
 }
 
-export async function runStudyBuddy(kind: StudyBuddyKind, notes: string, pref: HybridPreference): Promise<HybridResult> {
+/** Runs one single-turn text prompt, on device when possible. Reports where it really ran. */
+export async function runHybrid(prompt: string, pref: HybridPreference = "auto"): Promise<HybridResult> {
   const model = await getModel(pref);
   const started = performance.now();
-  const res = await model.generateContent(buildStudyPrompt(kind, notes));
+  const res = await model.generateContent(prompt);
   const text = res.response.text().trim();
   if (!text) throw new Error("The model returned an empty answer.");
   return {
@@ -92,4 +112,17 @@ export async function runStudyBuddy(kind: StudyBuddyKind, notes: string, pref: H
     source: res.response.inferenceSource === "on_device" ? "on_device" : "in_cloud",
     ms: Math.round(performance.now() - started),
   };
+}
+
+export function runStudyBuddy(kind: StudyBuddyKind, notes: string, pref: HybridPreference): Promise<HybridResult> {
+  return runHybrid(buildStudyPrompt(kind, notes), pref);
+}
+
+/** A friendly, non-technical message for any hybrid failure. */
+export function hybridErrorMessage(e: unknown, pref: HybridPreference = "auto"): string {
+  const msg = e instanceof Error ? e.message : String(e);
+  if (pref === "device") return "On-device AI isn't ready. Tap Enable on-device AI first, or switch to Auto.";
+  if (/app.?check|appcheck/i.test(msg)) return "The cloud model rejected this app (App Check). The team needs to finish App Check setup.";
+  if (/network|fetch|offline/i.test(msg)) return "You're offline and on-device AI isn't ready. Enable it once while online.";
+  return "Couldn't get an answer. Try again in a moment.";
 }

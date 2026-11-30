@@ -23,3 +23,22 @@ describe("hybrid study prompts", () => {
     expect(buildStudyPrompt("quiz", "Kirchhoff's current law")).toContain("Kirchhoff's current law");
   });
 });
+
+import { buildCardExplainPrompt, buildHintPrompt, buildSelectionPrompt } from "@/lib/ai/hybrid-prompts";
+
+describe("integration prompts", () => {
+  it("hint prompt carries the question and forbids the answer", () => {
+    const p = buildHintPrompt("What is osmosis?");
+    expect(p).toContain("What is osmosis?");
+    expect(p).toMatch(/without stating it/);
+  });
+  it("card explain prompt carries both sides", () => {
+    const p = buildCardExplainPrompt("Q?", "A!");
+    expect(p).toContain("Q?");
+    expect(p).toContain("A!");
+  });
+  it("selection prompt clamps long passages", () => {
+    const p = buildSelectionPrompt("explain", "word ".repeat(5000));
+    expect(p.length).toBeLessThan(7000);
+  });
+});

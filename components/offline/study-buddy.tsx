@@ -1,14 +1,16 @@
 "use client";
 
 import React from "react";
-import { Cloud, Cpu, Download, Loader2, Sparkles } from "lucide-react";
+import { Cpu, Download, Loader2, Sparkles } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { SourceBadge } from "@/components/offline/hybrid-assist";
 import { useOnline } from "@/components/offline/offline-manager";
 import { cn } from "@/lib/utils";
 import { STUDY_BUDDY_ACTIONS, MAX_NOTES_CHARS, type StudyBuddyKind } from "@/lib/ai/hybrid-prompts";
 import {
   getDeviceStatus,
+  hybridErrorMessage,
   prepareOnDevice,
   runStudyBuddy,
   type DeviceStatus,
@@ -29,14 +31,6 @@ const STATUS_COPY: Record<DeviceStatus, string> = {
   unavailable: "This device can't run Gemini Nano yet. Cloud Gemini will answer instead.",
   unsupported: "Use desktop Chrome 139+ to run on device. Cloud Gemini will answer instead.",
 };
-
-function friendlyError(e: unknown, pref: HybridPreference): string {
-  const msg = e instanceof Error ? e.message : String(e);
-  if (pref === "device") return "On-device AI isn't ready. Tap Enable on-device AI first, or switch to Auto.";
-  if (/app.?check|appcheck/i.test(msg)) return "The cloud model rejected this app (App Check). The team needs to finish App Check setup.";
-  if (/network|fetch|offline/i.test(msg)) return "You're offline and on-device AI isn't ready. Enable it once while online.";
-  return "Couldn't get an answer. Try again in a moment.";
-}
 
 export function StudyBuddy() {
   const online = useOnline();
@@ -82,7 +76,7 @@ export function StudyBuddy() {
     try {
       setResult(await runStudyBuddy(kind, notes, pref));
     } catch (e) {
-      setError(friendlyError(e, pref));
+      setError(hybridErrorMessage(e, pref));
     } finally {
       setBusy(null);
     }
@@ -122,6 +116,12 @@ export function StudyBuddy() {
           </Button>
         )}
       </div>
+
+      {status === "unsupported" && (
+        <p className="text-xs text-muted-foreground">
+          To try on-device AI: open this page in desktop Chrome 139+, go to <span className="font-mono">chrome://flags/#prompt-api-for-gemini-nano-multimodal-input</span>, set it to Enabled, then relaunch.
+        </p>
+      )}
 
       <div>
         <label htmlFor="buddy-notes" className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -166,20 +166,28 @@ export function StudyBuddy() {
         </div>
       </div>
 
+      <details className="rounded-lg border border-slate-200/70 p-3 text-sm dark:border-white/10">
+        <summary className="cursor-pointer font-semibold">How this works</summary>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-muted-foreground">
+          <li>
+            <strong>On device:</strong> Chrome runs Gemini Nano on your own machine. Your notes never leave it, it costs no data, and it works offline once the model is downloaded.
+          </li>
+          <li>
+            <strong>In the cloud:</strong> if your device can&apos;t run Gemini Nano, your notes are sent to Gemini through Firebase AI Logic to get the answer.
+          </li>
+          <li>
+            <strong>Auto</strong> prefers your device and uses the cloud only when it has to. The badge on every answer shows where it really ran.
+          </li>
+        </ul>
+      </details>
+
       <div aria-live="polite" className="space-y-2">
         {error && <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm font-medium">{error}</p>}
         {result && (
           <div className="rounded-lg border border-slate-200/70 p-4 dark:border-white/10">
-            <p
-              className={cn(
-                "mb-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-wide",
-                result.source === "on_device" ? "bg-teal-500/10 text-teal-700 dark:text-teal-300" : "bg-brand-500/10 text-brand-700 dark:text-brand-300",
-              )}
-            >
-              {result.source === "on_device" ? <Cpu className="h-3.5 w-3.5" aria-hidden /> : <Cloud className="h-3.5 w-3.5" aria-hidden />}
-              {result.source === "on_device" ? "Ran on your device · private · free" : "Ran in the cloud · Gemini"}
-              <span className="font-mono normal-case text-muted-foreground">{result.ms} ms</span>
-            </p>
+            <div className="mb-2">
+              <SourceBadge result={result} />
+            </div>
             <div className="whitespace-pre-wrap text-sm leading-relaxed">{result.text}</div>
           </div>
         )}

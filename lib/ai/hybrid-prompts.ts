@@ -37,3 +37,24 @@ export function buildStudyPrompt(kind: StudyBuddyKind, notes: string): string {
   };
   return `You are Sunroot's study buddy for university students. ${task[kind]}\n\nNOTES:\n${body}`;
 }
+
+/** Short hint that nudges recall without revealing the answer. */
+export function buildHintPrompt(front: string): string {
+  return `You are Sunroot's study buddy. A student is stuck on this flashcard question. Give ONE short hint (under 25 words) that nudges them toward the answer without stating it.\n\nQUESTION:\n${clampNotes(front, 800)}`;
+}
+
+/** Explains why a card's answer is right, in plain words. */
+export function buildCardExplainPrompt(front: string, back: string): string {
+  return `You are Sunroot's study buddy. Explain in plain words, in under 80 words, why this flashcard's answer is correct. Add one everyday example.\n\nQUESTION:\n${clampNotes(front, 800)}\n\nANSWER:\n${clampNotes(back, 1200)}`;
+}
+
+export type SelectionKind = "explain" | "simplify";
+
+/** Prompts for highlighted text in a notebook. */
+export function buildSelectionPrompt(kind: SelectionKind, selection: string): string {
+  const task =
+    kind === "explain"
+      ? "Explain the passage below to a first-year university student in under 120 words. Define any jargon. Add nothing that contradicts it."
+      : "Rewrite the passage below in simpler words, keeping every fact. Keep it short.";
+  return `You are Sunroot's study buddy. ${task}\n\nPASSAGE:\n${clampNotes(selection)}`;
+}
