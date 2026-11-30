@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { MarkdownRenderer } from "@/components/markdown/markdown-renderer";
 import { FlipbookNotes } from "@/components/study/flipbook-notes";
 import { FlipCard } from "@/components/ui/flip-card";
+import { SelectionAssist } from "@/components/offline/hybrid-assist";
+import { buildSelectionPrompt } from "@/lib/ai/hybrid-prompts";
 import { ReadAloud } from "@/components/ui/read-aloud";
 import { fireCelebration } from "@/components/game/confetti";
 import { extractTextFromFile } from "@/lib/pdf/extractor";
@@ -1174,6 +1176,7 @@ export default function NotebookPage() {
                       <div className="text-xs leading-relaxed">
                         <FlipbookNotes frameless localized markdown={studyGuideMarkdown} title="Source Study Guide" />
                       </div>
+                      <SelectionAssist buildPrompt={buildSelectionPrompt} className="mt-3" />
                     </div>
                   )}
                 </div>

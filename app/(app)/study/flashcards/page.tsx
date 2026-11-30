@@ -12,6 +12,8 @@ import { asArray } from "@/lib/api/client";
 import { api, errMsg, send } from "@/lib/study/client";
 import { cn } from "@/lib/utils";
 import { FlipCard } from "@/components/ui/flip-card";
+import { HybridAssist } from "@/components/offline/hybrid-assist";
+import { buildCardExplainPrompt, buildHintPrompt } from "@/lib/ai/hybrid-prompts";
 import { fireCelebration } from "@/components/game/confetti";
 import { usePrefs } from "@/components/settings/use-prefs";
 
@@ -337,6 +339,14 @@ function Review({ deck, onExit }: { deck: Deck; onExit: () => void }) {
         back={<p className="text-base text-slate-700 dark:text-slate-200 whitespace-pre-wrap break-words">{card.back}</p>}
         frontPlainText={card.front}
         backPlainText={card.back}
+      />
+      <HybridAssist
+        key={`${card.id}:${shown}`}
+        actions={
+          shown
+            ? [{ id: "explain", label: "Explain this card", prompt: () => buildCardExplainPrompt(card.front, card.back) }]
+            : [{ id: "hint", label: "Give me a hint", prompt: () => buildHintPrompt(card.front) }]
+        }
       />
       {!shown ? (
         <Button className="w-full" size="lg" onClick={() => setShown(true)}>Show answer</Button>
