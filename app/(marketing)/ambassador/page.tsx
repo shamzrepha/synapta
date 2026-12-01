@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
 const STUDENT_MONTH = 1_500;
-const STUDENT_TERM = 4_500;
+const STUDENT_TERM = 4_000;
 
 export default function AmbassadorPage() {
   const siteUrl = getSiteUrl();

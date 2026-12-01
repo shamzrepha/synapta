@@ -26,7 +26,7 @@ describe("starting a Paystack payment", () => {
     const j = await (await post({ plan: "plus", term: "term" })).json();
     expect(j.data.url).toBe("https://checkout.paystack.com/abc");
     const b = sent(spy);
-    expect(b).toMatchObject({ email: "a@b.com", amount: 450_000, currency: "NGN", metadata: { uid: "uid12345678", plan: "plus", term: "term" } });
+    expect(b).toMatchObject({ email: "a@b.com", amount: 400_000, currency: "NGN", metadata: { uid: "uid12345678", plan: "plus", term: "term" } });
     expect(b.channels).toEqual(expect.arrayContaining(["card", "bank", "ussd", "bank_transfer", "qr", "mobile_money"]));
     expect(b.reference).toMatch(/^sr_[A-Za-z0-9_.=-]+$/);
     expect(b.callback_url).toBe(`https://sunrootlearn.vercel.app/plans?paid=1&reference=${b.reference}`);

@@ -19,9 +19,9 @@ describe("studio_ai and class_build limits", () => {
   });
 
   it("blocks a free student past 3 Maker Studio AI builds, with a clear message", async () => {
-    h.user = { role: "student", ...used("studio_ai", 3) };
+    h.user = { role: "student", createdAt: Date.now(), ...used("studio_ai", 3) };
     await expect(checkFeature("u", "studio_ai")).rejects.toMatchObject({ code: "PLAN_LIMIT", status: 429 });
-    h.user = { role: "student", ...used("studio_ai", 2) };
+    h.user = { role: "student", createdAt: Date.now(), ...used("studio_ai", 2) };
     await expect(checkFeature("u", "studio_ai")).resolves.toBeUndefined();
   });
 

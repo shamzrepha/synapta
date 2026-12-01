@@ -5,7 +5,7 @@ Written from the product as it is today. Numbers marked (assumption) must be rep
 ## 1. What is sold, and to whom
 | Customer | Product | Price | Who decides |
 |---|---|---|---|
-| Student (the user) | **Student plan**: AI on their own notes, scans, lessons, practice | ₦1,500/month or ₦4,500/semester (25% off) | the student, often with a parent's money |
+| Student (the user) | **Student plan**: AI on their own notes, scans, lessons, practice | ₦1,500/month or ₦4,000/semester (33% off) | the student, often with a parent's money |
 | Lecturer | **Teacher plan**: AI class building, grading help | ₦2,500/month or ₦7,500/semester | the lecturer |
 | Department / union | **Seats** | ₦1,200/student/month or ₦3,700/semester, invoiced | HOD, class rep, union |
 | Everyone | Free trial (7 days) and classes labelled **Free** | ₦0 | acquisition only |
@@ -15,10 +15,10 @@ The free tier is a trial, not a product. Free classes are the shop window: the l
 ## 2. Why this works
 - **Content is made once, used by many.** Class lessons, podcasts and quizzes are generated once and shared, so cost does not rise with students. Only personal AI (own notes, scans) costs per user, and that is exactly what the plan limits.
 - **The department is the unit of growth.** One lecturer or course rep brings 50-200 students who are all in the same room and the same WhatsApp group.
-- **The price is a data bundle.** ₦1,500 is about a week of student data. ₦4,500 per semester is under ₦40 a day over a 135-day semester.
+- **The price is a data bundle.** ₦1,500 is about a week of student data. ₦4,000 per semester is under ₦30 a day over a 135-day semester.
 
 ## 3. Unit economics (assumptions)
-- Student plan revenue per semester: ₦4,500. Paystack fee about 1.5% + ₦100 (cap ₦2,000): about ₦170. Net ₦4,330.
+- Student plan revenue per semester: ₦4,000. Paystack fee about 1.5% + ₦100 (cap ₦2,000): about ₦160. Net ₦3,840.
 - Variable AI cost per active paying student per semester: ₦700-1,200 (assumption; the plan token caps in `lib/billing/plans.ts` bound it at 1.2M tokens/month).
 - Ambassador cut on first payment: 20-30%, about ₦900-1,350. Paid once, from a customer who would otherwise not have been reached.
 - Contribution after AI, payment fee and a Starter-tier ambassador: roughly ₦2,300-2,700 per student per semester (about 55%). Monthly payers are worse (₦1,500 less ₦250 AI, ₦120 fee, ₦300 cut leaves about ₦830) so the semester price is the one to push: it is cheaper for them and better for us.

@@ -88,11 +88,11 @@ describe("the agreed prices and limits", () => {
     expect(PLANS.free).toMatchObject({ priceMonthNgn: 0, monthlyTokens: 100_000 });
     expect(PLANS.free.limits).toEqual({ notes: 3, scan_pages: 15, lessons: 5, practice: 5, studio_ai: 3, class_build: 0 });
   });
-  it("the one student plan: 1,500 a month, 4,500 a semester", () => {
-    expect(PLANS.plus).toMatchObject({ label: "Student", priceMonthNgn: 1_500, priceTermNgn: 4_500, monthlyTokens: 1_200_000 });
+  it("the one student plan: 1,500 a month, 4,000 a semester", () => {
+    expect(PLANS.plus).toMatchObject({ label: "Student", priceMonthNgn: 1_500, priceTermNgn: 4_000, monthlyTokens: 1_200_000 });
     expect(PLANS.plus.limits).toEqual({ notes: 50, scan_pages: 400, lessons: 80, practice: 150, studio_ai: 40, class_build: 0 });
     expect(priceFor("plus", "month") * 100).toBe(150_000);
-    expect(priceFor("plus", "term") * 100).toBe(450_000);
+    expect(priceFor("plus", "term") * 100).toBe(400_000);
   });
   it("student exam pass", () => {
     expect(PLANS.exam).toMatchObject({ priceMonthNgn: 1_500, priceTermNgn: 5_000, monthlyTokens: 600_000 });
@@ -116,7 +116,7 @@ describe("the agreed prices and limits", () => {
     expect(MONTH_DAYS).toBe(30);
   });
   it("shows the real saving for paying by the semester", () => {
-    expect(termSavingsPercent(PLANS.plus)).toBe(25);
+    expect(termSavingsPercent(PLANS.plus)).toBe(33);
     expect(termSavingsPercent(PLANS.teacher)).toBe(25);
     expect(termSavingsPercent(PLANS.free)).toBe(0);
   });

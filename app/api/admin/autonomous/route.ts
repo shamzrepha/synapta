@@ -4,7 +4,7 @@ import { requireUser, handleAuthError } from "@/lib/auth/requireUser";
 import { adminDb, Timestamp } from "@/lib/firebase/admin";
 import { ApiError, parseJson } from "@/lib/api/errors";
 import { checkRateLimit } from "@/lib/rateLimit";
-import { DEFAULT_PEER_MEDIAN_MS, type LearningCohortId } from "@/lib/learning/telemetry";
+import { type LearningCohortId } from "@/lib/learning/telemetry";
 
 export const runtime = "nodejs";
 

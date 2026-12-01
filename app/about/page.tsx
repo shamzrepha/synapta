@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowUpRight, Award, BookOpen, Code2, Cpu, Globe2, Sparkles, UserCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Award, BookOpen, Code2, Cpu, Globe2, Sparkles, } from "lucide-react";
 import { founderPerson, organizationNode } from "@/lib/founder";
 import {
   FOUNDER_ALT_NAMES,
   FOUNDER_NAME,
   FOUNDER_TITLE,
-  SITE_ALIASES,
   SITE_DESCRIPTION,
-  SITE_NAME,
   getSiteUrl,
 } from "@/lib/site";
 
