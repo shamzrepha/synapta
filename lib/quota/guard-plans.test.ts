@@ -36,7 +36,7 @@ const can = async (uid: string, tokens: number) => {
 describe("monthly AI budget by plan", () => {
   beforeEach(() => {
     users.clear();
-    users.set("users/free", { ...base, role: "student", monthlyTokenLimit: 50_000 });
+    users.set("users/free", { ...base, role: "student", createdAt: Date.now(), monthlyTokenLimit: 50_000 });
     users.set("users/plus", { ...base, role: "student", monthlyTokenLimit: 50_000, plan: "plus", planExpiresAt: future });
     users.set("users/lapsed", { ...base, role: "student", monthlyTokenLimit: 50_000, plan: "plus", planExpiresAt: { toMillis: () => Date.now() - 1000 } });
     users.set("users/teacher", { ...base, role: "teacher", monthlyTokenLimit: 1_000_000 });

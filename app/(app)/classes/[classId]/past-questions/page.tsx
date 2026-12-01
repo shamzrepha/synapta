@@ -1796,7 +1796,7 @@ export default function PastQuestionsPage({ params }: { params: Promise<{ classI
               <div className="p-3 rounded-xl border-2 border-brand-600 bg-brand-50 dark:bg-brand-950/30 space-y-1">
                 <div className="flex justify-between items-baseline font-bold text-xs">
                   <span className="text-brand-900 dark:text-brand-200">Student plan, semester (Best Value)</span>
-                  <span className="text-brand-600">₦4,500 / 135 Days</span>
+                  <span className="text-brand-600">₦4,000 / 135 Days</span>
                 </div>
                 <p className="text-[11px] text-muted-foreground">
                   Everything included: Past Questions at no extra cost, upload own notes, 3D Maker Studio labs, and audio podcasts.

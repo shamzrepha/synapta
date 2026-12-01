@@ -736,7 +736,7 @@ export function ProfileSetup() {
                 </span>
                 <div className="flex justify-between items-baseline gap-2">
                   <h3 className="text-sm font-bold text-brand-900 dark:text-brand-200">Student plan, semester</h3>
-                  <span className="text-base font-extrabold text-brand-600 shrink-0">₦4,500</span>
+                  <span className="text-base font-extrabold text-brand-600 shrink-0">₦4,000</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Covers full 4.5 months through final exams. Unlocks own PDF uploads, 3D Maker Studio labs, audio podcasts, and all past questions at no extra cost.

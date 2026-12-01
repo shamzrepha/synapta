@@ -14,12 +14,9 @@ import { StickyAppBar } from "@/components/landing/sticky-app-bar";
 import { PhoneFrame } from "@/components/landing/phone-frame";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, BookOpenText, Briefcase, Download, GraduationCap, Languages, ListChecks, MessagesSquare, Presentation, Route, School, Sprout, Users, Wrench } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpenText, Briefcase, GraduationCap, Languages, ListChecks, MessagesSquare, Presentation, Route, School, Sprout, Users, Wrench } from "lucide-react";
 import {
-  FOUNDER_NAME,
-  FOUNDER_TITLE,
   SITE_ALIASES,
-  SITE_ALT_NAME,
   SITE_DESCRIPTION,
   SITE_NAME,
   getSiteUrl,

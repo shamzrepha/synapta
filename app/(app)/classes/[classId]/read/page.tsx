@@ -332,7 +332,7 @@ export default function InteractiveReadingPage({ params }: { params: Promise<{ c
     })();
     try {
       const v = Number(localStorage.getItem("sunroot:readScale"));
-      if (v >= 0.85 && v <= 1.6) setScale(v); // eslint-disable-line react-hooks/set-state-in-effect
+      if (v >= 0.85 && v <= 1.6) setScale(v);  
       const m = JSON.parse(localStorage.getItem(`sunroot:marks:${classId}`) || "[]");
       if (Array.isArray(m)) setMarks(m as Mark[]);
     } catch {

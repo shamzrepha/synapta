@@ -97,7 +97,7 @@ export const PLANS: Record<PlanId, Plan> = {
     blurb: "The one student plan: your own notes, scans, practice and the past-question solver, for the price of a few snacks.",
     badge: "Student plan",
     priceMonthNgn: 1_500,
-    priceTermNgn: 4_500,
+    priceTermNgn: 4_000,
     monthlyTokens: 1_200_000,
     perMinute: 25,
     limits: { notes: 50, scan_pages: 400, lessons: 80, practice: 150, studio_ai: 40, class_build: NONE },
@@ -106,7 +106,7 @@ export const PLANS: Record<PlanId, Plan> = {
       "Full Step-by-Step AI Past Question Solver and handwritten marking",
       "40 Maker Studio circuit and 3D hardware builds",
       "Sprout Audio Podcasts in local voices",
-      "One semester (4.5 months) for ₦4,500, or ₦1,500 a month",
+      "One semester (4.5 months) for ₦4,000, or ₦1,500 a month",
     ],
   },
   pro: {

@@ -26,7 +26,7 @@ export function ImageFinder({ initialQuery }: { initialQuery: string }) {
   useEffect(() => {
     const t = setTimeout(() => void search(initialQuery), 0);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [initialQuery]);
 
   return (

@@ -581,7 +581,7 @@ function TermSheet({ term, context, topic, preset, origin, onClose }: { term: st
     if (!preset || preset.images?.length || (preset.visual !== "photo" && preset.visual !== "diagram") || (!preset.imageQuery && !preset.wikipediaTitle)) return;
     if (imgFor.current === `${term}|${imgFilter}`) return;
     imgFor.current = `${term}|${imgFilter}`;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     void fetchFilteredImages(preset.imageQuery || term, preset.wikipediaTitle, imgFilter);
   }, [preset, term, imgFilter, fetchFilteredImages]);
 
