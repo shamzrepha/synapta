@@ -17,7 +17,9 @@ export const FOUNDER_GITHUB = "https://github.com/shamzrepha";
 /** Profiles that belong to the founder. Only add a link here once the profile itself links back to https://sunrootlearn.com. */
 export const FOUNDER_SAME_AS = [FOUNDER_GITHUB];
 export const FOUNDER_PATH = "/founder";
-export const FOUNDER_KNOWS_ABOUT = ["Educational technology", "Artificial intelligence", "Software engineering", "STEM education", "Web development"];
+/** The full biography: the person, not only the company. */
+export const BIO_PATH = "/shamaryah";
+export const FOUNDER_KNOWS_ABOUT = ["Mechatronics engineering", "Robotics", "Embedded systems", "Artificial intelligence", "Machine learning", "Computer vision", "Biomedical engineering", "Medical robotics", "Educational technology", "Software engineering", "Poetry and creative writing"];
 
 const FALLBACK_URL = "https://sunrootlearn.com";
 

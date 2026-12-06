@@ -5,6 +5,7 @@ import { getSiteUrl } from "@/lib/site";
 const PAGES: { path: string; priority: number; freq: "daily" | "weekly" | "monthly" | "yearly"; updated: string }[] = [
   { path: "", priority: 1.0, freq: "daily", updated: "2026-11-24" },
   { path: "/founder", priority: 0.95, freq: "weekly", updated: "2026-11-20" },
+  { path: "/shamaryah", priority: 0.95, freq: "weekly", updated: "2026-12-06" },
   { path: "/about", priority: 0.95, freq: "weekly", updated: "2026-11-20" },
   { path: "/ambassador", priority: 0.8, freq: "weekly", updated: "2026-11-24" },
   { path: "/explore", priority: 0.9, freq: "daily", updated: "2026-11-24" },
