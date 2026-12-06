@@ -27,11 +27,11 @@ export default function FounderPage() {
   const graph = [
     {
       "@context": "https://schema.org",
-      "@type": "ProfilePage",
+      "@type": "WebPage",
       "@id": `${siteUrl}${FOUNDER_PATH}#webpage`,
       url: `${siteUrl}${FOUNDER_PATH}`,
       name: `${SHORT} — Founder & CEO of Sunroot`,
-      mainEntity: { "@id": `${siteUrl}/#founder` },
+      about: { "@id": `${siteUrl}/#founder` },
     },
     { "@context": "https://schema.org", ...founderPerson(siteUrl) },
     { "@context": "https://schema.org", ...organizationNode(siteUrl, SITE_DESCRIPTION) },

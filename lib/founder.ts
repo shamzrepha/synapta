@@ -1,4 +1,4 @@
-import { FOUNDER_ALT_NAMES, FOUNDER_KNOWS_ABOUT, FOUNDER_NAME, FOUNDER_PATH, FOUNDER_SAME_AS, FOUNDER_TITLE, SITE_ALIASES } from "@/lib/site";
+import { FOUNDER_ALT_NAMES, FOUNDER_KNOWS_ABOUT, FOUNDER_NAME, BIO_PATH, FOUNDER_SAME_AS, FOUNDER_TITLE, SITE_ALIASES } from "@/lib/site";
 
 /** Projects shown on the founder page and in structured data. Add a project here and it appears in both. Facts only. */
 export interface FounderProject {
@@ -23,11 +23,18 @@ export function founderPerson(siteUrl: string) {
     "@id": `${siteUrl}/#founder`,
     name: FOUNDER_NAME,
     alternateName: FOUNDER_ALT_NAMES,
-    jobTitle: FOUNDER_TITLE,
-    description: `${FOUNDER_NAME}, also written Shamaryah Udeakpu, is the founder and CEO of Sunroot (Sunrootlearn), an AI tutor and virtual STEM lab, and a software developer.`,
+    jobTitle: ["Mechatronics engineering student", "Software developer", FOUNDER_TITLE],
+    nationality: { "@type": "Country", name: "Nigeria" },
+    alumniOf: { "@type": "CollegeOrUniversity", name: "Federal University of Technology, Owerri (FUTO)" },
+    affiliation: [
+      { "@type": "EducationalOrganization", name: "Federal University of Technology, Owerri (FUTO)", url: "https://www.futo.edu.ng" },
+      { "@type": "Organization", name: "Google Developer Groups on Campus, FUTO", url: "https://gdg.community.dev/gdg-on-campus-federal-university-of-technology-owerri-nigeria/" },
+      { "@type": "Organization", name: "IEEE FUTO Student Branch" },
+    ],
+    description: `${FOUNDER_NAME}, also written Shamaryah Udeakpu, is a Nigerian mechatronics engineering student, software developer, emerging researcher and creative writer. He works across AI, robotics and embedded systems, and founded Sunroot (Sunrootlearn).`,
     image: `${siteUrl}/ceo.jpg`,
-    url: `${siteUrl}${FOUNDER_PATH}`,
-    mainEntityOfPage: `${siteUrl}${FOUNDER_PATH}`,
+    url: `${siteUrl}${BIO_PATH}`,
+    mainEntityOfPage: `${siteUrl}${BIO_PATH}`,
     sameAs: FOUNDER_SAME_AS,
     knowsAbout: FOUNDER_KNOWS_ABOUT,
     award: "Top 10 Finalist, AI Builders Pitch Party H2, Centre for Entrepreneurship Studies (CES), FUTO",
