@@ -30,6 +30,14 @@ export function canAssignTeachers(caller: CallerLike, school: SchoolLike): boole
   return school.verified === true && typeof school.principalUid === "string" && !!school.principalUid && school.principalUid === caller.uid;
 }
 
+/**
+ * Adding existing accounts to a school without them joining themselves is only allowed for a platform admin or a school an admin has
+ * verified. A self-created school must use its invite code, so a stranger cannot pull other people's (possibly under-18) accounts in.
+ */
+export function canRegisterMembers(caller: CallerLike, school: SchoolLike): boolean {
+  return caller.role === "admin" || school.verified === true;
+}
+
 export type Membership = "join" | "already_here" | "other_school";
 
 /** One school per account: a user who already belongs to another school cannot be added to a second one. */

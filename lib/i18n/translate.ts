@@ -174,11 +174,11 @@ async function translateBatch(lang: LanguageCode, texts: string[], strict = fals
  * Translations for these strings, from memory where possible and from the model otherwise (then remembered).
  * A string that couldn't be translated is left out, so callers fall back to the original text.
  */
-export async function translateTexts(lang: LanguageCode, texts: string[]): Promise<Map<string, string>> {
+export async function translateTexts(lang: LanguageCode, texts: string[], opts: { lookupOnly?: boolean } = {}): Promise<Map<string, string>> {
   const unique = Array.from(new Set(texts.filter((t) => t.trim())));
   if (!unique.length) return new Map();
   const found = await lookup(lang, unique).catch(() => new Map<string, string>());
-  const missing = unique.filter((t) => !found.has(t));
+  const missing = opts.lookupOnly ? [] : unique.filter((t) => !found.has(t));
   for (const group of batches(missing)) {
     const out = await translateBatch(lang, group).catch(() => null);
     if (!out) continue;

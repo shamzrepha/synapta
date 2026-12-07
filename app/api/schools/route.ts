@@ -6,7 +6,7 @@ import { ApiError, parseJson } from "@/lib/api/errors";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { TERM_DAYS } from "@/lib/billing/plans";
 import { LEARNING_COHORTS, type LearningCohortId } from "@/lib/learning/telemetry";
-import { canAssignTeachers, canManageSchool, makeSchoolCode, membershipFor, sponsorshipPatch } from "@/lib/schools/policy";
+import { canAssignTeachers, canManageSchool, canRegisterMembers, makeSchoolCode, membershipFor, sponsorshipPatch } from "@/lib/schools/policy";
 import { loadCampuses } from "@/lib/schools/standings";
 
 export const runtime = "nodejs";
@@ -441,6 +441,9 @@ export async function POST(req: NextRequest) {
 
       if (!canManageSchool(caller, sd)) {
         throw new ApiError(403, "FORBIDDEN", "Only the School Principal, Teachers, or Admin can register members.");
+      }
+      if (!canRegisterMembers(caller, sd)) {
+        throw new ApiError(403, "SCHOOL_NOT_VERIFIED", "Your school is not verified yet, so you cannot add accounts for people. Share your school invite code and let students and teachers join themselves.");
       }
       const targetRole = body.role ?? "student";
       if (targetRole === "teacher" && !canAssignTeachers(caller, sd)) {

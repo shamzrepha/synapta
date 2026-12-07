@@ -62,12 +62,11 @@ service cloud.firestore {
         allow write: if false;
       }
 
-      // Assignments subcollection: published visible to students, drafts to teacher/admin
+      // Assignments subcollection: teacher/admin only. Students read a filtered copy through the API
+      // (the document holds the marking scheme and model answers).
       match /assignments/{assignmentId} {
-        allow read: if isAuthenticated() && (
-          isClassTeacher(get(/databases/$(database)/documents/classes/$(classId)).data) ||
-          (resource.data.status == 'published' && isEnrolled(classId))
-        );
+        allow read: if isAuthenticated() &&
+          isClassTeacher(get(/databases/$(database)/documents/classes/$(classId)).data);
         allow write: if false;
       }
 

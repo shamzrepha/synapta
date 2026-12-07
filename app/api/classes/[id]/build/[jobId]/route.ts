@@ -14,7 +14,7 @@ export async function GET(
   try {
     const { id, jobId } = await params;
     const caller = await requireUser(req, ["teacher", "admin"]);
-    await assertClassAccess(caller, id, "view");
+    await assertClassAccess(caller, id, "mutate");
 
     const jobDoc = await adminDb()
       .collection("classes")

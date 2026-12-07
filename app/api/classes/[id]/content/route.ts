@@ -12,7 +12,7 @@ export async function GET(
   try {
     const { id: classId } = await params;
     const caller = await requireUser(req, ["teacher", "admin"]);
-    await assertClassAccess(caller, classId, "view");
+    await assertClassAccess(caller, classId, "mutate");
 
     const snap = await adminDb()
       .collection("contentCache")

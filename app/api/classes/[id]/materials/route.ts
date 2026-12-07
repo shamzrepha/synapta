@@ -87,7 +87,7 @@ export async function GET(
   try {
     const { id } = await params;
     const caller = await requireUser(req, ["teacher", "admin"]);
-    await assertClassAccess(caller, id, "view");
+    await assertClassAccess(caller, id, "mutate");
 
     const snap = await adminDb()
       .collection("classes")

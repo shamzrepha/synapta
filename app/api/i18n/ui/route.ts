@@ -27,7 +27,8 @@ export async function POST(req: NextRequest) {
     if (limited) return limited;
     const { lang, texts } = await parseJson(req, schema);
     const wanted = lang === "en" ? [] : Array.from(new Set(texts.map((t) => t.trim()).filter(isUiText)));
-    const map = await translateTexts(lang, wanted);
+    // signed-out visitors only read phrases that are already translated; they cannot trigger paid AI translation or new stored entries
+    const map = await translateTexts(lang, wanted, { lookupOnly: !caller });
     return NextResponse.json({ ok: true, data: { translations: Object.fromEntries(map) } });
   } catch (error) {
     return handleAuthError(error);
