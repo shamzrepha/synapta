@@ -45,7 +45,7 @@ export function MobileNav() {
   };
 
   return (
-    <nav data-mobile-nav data-dock className="md:hidden fixed bottom-0 inset-x-0 z-50 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]" aria-label="Mobile navigation" data-tour-nav>
+    <nav data-mobile-nav data-dock className="md:hidden fixed bottom-0 inset-x-0 z-50 glass rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)]" aria-label="Mobile navigation" data-tour-nav>
       <div className="grid h-16 grid-cols-5">
         {left.map(tab)}
         <div className="flex items-center justify-center">

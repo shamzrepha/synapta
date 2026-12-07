@@ -27,7 +27,7 @@ Design language: see `docs/design/DESIGN-SYSTEM.md`. Use the scale classes, neve
 - Headings with tight tracking (already global); body copy `leading-relaxed`.
 - Spacing on the 4px/8px grid; sections breathe (`py-16` to `py-28` on marketing pages, `gap-6` to `gap-10`).
 - Group with whitespace, type hierarchy and subtle surface shifts before reaching for a border.
-- Hairline borders (`border-slate-200/70`, `dark:border-white/10`), layered ambient shadows (`shadow-soft`, `shadow-elevated`), tinted surfaces.
+- Glass (`glass`, `glass-card`), `btn-gloss`, layered ambient shadows (`shadow-soft`, `shadow-elevated`), tinted surfaces.
 - One easing: `--ease-out-expo` (`cubic-bezier(0.16, 1, 0.3, 1)`), already the default for every Tailwind `transition-*`. Prefer `transition-colors`, `transition-shadow`, `transition-transform` over `transition-all` on large layouts.
 - Respect `prefers-reduced-motion` (global rule in `globals.css`); never put essential information only in motion.
 - Touch targets at least 44px on phones; check 360px, 390px, 768px and 1280px widths for overlap and overflow.
