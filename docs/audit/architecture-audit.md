@@ -1,0 +1,135 @@
+# Sunroot architecture and AI-engine audit (CRITIC)
+
+Scope: read-only review of /home/user/synapta. Line numbers are approximate (from grep and partial reads). Items marked "(verify)" were inferred from a partial read and need confirming before work starts. No source was edited.
+
+## 1. Findings
+
+Effort: S = under a day, M = 1 to 3 days, L = a week or more.
+
+### Critical
+
+| ID | Area | File:line | What is wrong | Impact | Fix | Effort |
+|---|---|---|---|---|---|---|
+| C1 | AI cost | lib/ai/router.ts:509-515 | `if (!opts.userId) return generateWithFallbackInner(opts,false)` skips the pause switch, quota and the language step. Any caller that forgets `userId` is uncapped and unattributed. Nothing at the type level forces it. | Silent unmetered spend. Per-student cost is unprovable. | Make `userId` or an explicit `system: "healthprobe"|"cron"` required in the type. Apply `aiPaused` and spend cap on every path. | S |
+| C2 | AI cost | lib/ai/openrouter-spend.ts:36-52, lib/quota/guard.ts | Spend is only aggregated per UTC day, globally (`aiSpend/{day}`), and only for OpenRouter. Per-user usage is tokens in `users.monthlyTokensUsed`, not money. Gemini and Groq spend is not recorded. No per-school or per-class rollup. | A school paying about 4,000 naira per student per term cannot be checked for margin. No cap in naira. | Add `aiUsage/{period}_{schoolId}_{uid}` (increments of tokens and USD by task and model), written inside settleQuota. Convert to naira with a stored FX rate. Add a per-student termly naira cap and a per-school dashboard. | M |
+| C3 | Privacy | lib/ai/scrub.ts, grep of callers | `scrubPii` is only used in about 12 files (ingest paths). Tutor chat, mistakes, evaluation prompts (app/api/study/evaluation/route.ts:12-30 sends question, studentAnswer, classTitle) and DNA injection go to providers unscrubbed. Phone regex also mangles 10-digit numbers in word problems. Child data goes to Gemini, Groq and OpenRouter. There is no documented provider data-processing agreement, retention or training-opt-out position. The free Gemini tier may use prompts for training. | NDPA (Nigeria) and parental-consent exposure for minors. A school sale will be blocked by procurement. | Decide one policy: paid Gemini API (no training) and Groq/OpenRouter with zero-data-retention flags. Pass only a pseudonymous id. Scrub in `generateWithFallbackInner` centrally. Write the DPA and a data-flow page. | M |
+| C4 | Learning | lib/evidence/apply.ts:136, lib/bkt/engine.ts:5-25 | One global BKT parameter set (pL0 0.2, pT 0.15, pG 0.2, pS 0.1) is used unless a KC carries its own. Nothing fits these per topic or per student. Mastery 0.95 is reachable in about 4 correct answers from the prior. Guess rate 0.2 is wrong for 4-option MCQ (0.25) and for theory. | The teacher heatmap and "mastered" badge (plus 100 XP) overstate mastery. This is the core product claim. | Calibrate pG from the option count. Fit per-KC parameters from evidence offline. Require N attempts and distinct days for "mastered". | M |
+| C5 | Learning | lib/evidence/apply.ts:155-175 (masteryUpdates.stability / nextReviewAt copied unchanged) | Mastery has no time decay. `stability` and `nextReviewAt` are stored but never advanced for quiz mastery. FSRS (lib/fsrs/scheduler.ts) is used only for flashcards, so spaced repetition is disconnected from mastery. | A topic mastered in week 1 shows mastered at the exam. The heatmap lies about retention. | Apply a forgetting curve (use FSRS stability on the mastery doc) at read time. Surface "due for review" per KC. Schedule review items from it. | M |
+| C6 | Hallucination | lib/ai/prompts.ts, structured/* (verify) | Educational answers have no verification step. There is no second-model check of quiz answer keys, no citation requirement outside notebook chat, and no human review queue before AI quiz banks (lib/practice/bank.ts:66) are served to all students in a class. A wrong key is cached and shown to everyone. | Wrong marking of exam questions erodes teacher trust. | Validate keys by solving independently with a second model and keeping only agreeing items. Add a teacher "approve bank" flag and a student "report wrong answer" that quarantines the item (`removeBankItem` exists at bank.ts:191). | M |
+| C7 | Reliability | app/api/evidence/route.ts:36, app/api/quiz/[sessionId]/answer/route.ts:156 | `void recordAdaptiveSignal(...)` is fire-and-forget. On Vercel the function can freeze after the response, so the signal is lost (the same file family uses `after()` correctly elsewhere, for example lesson/route.ts:47). | Adaptive signal is silently dropped on Vercel and kept on Coolify. Results differ by host. | Wrap in `after()` or await. | S |
+
+### High
+
+| ID | Area | File:line | What is wrong | Impact | Fix | Effort |
+|---|---|---|---|---|---|---|
+| H1 | AI timeouts | lib/ai/router.ts:866 | The Gemini `generateContent` call has no AbortSignal or timeout (OpenRouter has 90s, Groq's chat call has none visible). Retries add sleeps of 600ms x n and up to 20s for rate limits (line 970-978) per model, across a chain, inside `maxDuration` 90 (evaluation route). | Requests hang until the platform kills them. The user's quota reservation stays open for 10 min. | Per-call `AbortSignal.timeout`, plus a total deadline passed down the chain. | S |
+| H2 | Retry storm | router.ts:836-995, maxRetriesPerModel=2 | Worst case is (chain length) x 3 calls plus a probe call at line 1000-1040 plus the OpenRouter hop. All retries of a single request count again against RPM. Under a class-wide load each failure multiplies provider calls about 3 to 9 times. | Burns free-tier RPM and triggers the very 429s it retries. | Use a shared circuit breaker (Firestore or Redis) with jittered backoff and a global retry budget per request. | M |
+| H3 | Free-tier dependence | lib/ai/models.ts:29,39; lib/ai/pacer.ts | Primary routine models are chosen for "highest free quota (500 RPD)". The pacer's token bucket is an in-process Map, so it is per serverless instance and does nothing across instances. | One school exam hour exceeds 500 RPD and chains to OpenRouter at real cost. Pacing is not real on Vercel. | Move to a paid tier with committed quota and a shared limiter. Treat free models as overflow only. | M |
+| H4 | Token accounting | router.ts:875-876, 1023-1024 | When `usageMetadata` is missing it defaults to 500 in and 600 out. Cached answers record 0 and release the reservation (good), but errors after a partial generation are released fully and charged nothing. | Quota is wrong in both directions. Actual cost is invisible. | Count characters/4 as a fallback and log the missing-usage event. Record failed-call tokens in the spend log. | S |
+| H5 | Quota model | lib/quota/guard.ts:14-18, 30-31 | Student default 50,000 tokens per month is a flat constant independent of plan or school, and the cap is tokens, not the cost of the model used (Gemini Flash tokens and an OpenRouter premium model count the same). Admin quota is `uncapped`. A teacher is `uncapped` until billing is enforced, so a teacher with a class build can spend unbounded. | Margin is uncontrolled for teacher flows (class build, ingest). | Weight tokens by model cost tier. Give teachers a hard cap. Cap per school. | M |
+| H6 | Rate limit | lib/quota/guard.ts:99-105 and app/api/study/evaluation/route.ts:97-104 | `checkRateLimitAndQuota` is called and then `generateWithFallback` reserves again, so a request consumes two rate-limit increments and two outstanding-reservation queries. `outstandingReservations` is a non-indexed query on `quotaReservations` (uid, status) read on every AI call. | Effective per-user rate is half of the nominal. Extra reads on every call. | Call one gate. Keep a counter on the user doc instead of a query. | S |
+| H7 | Data cost | app/api/classes/[id]/heatmap/route.ts:97-118 | Heatmap reads ALL `mastery` docs for the class (`where classId == id`) with no pagination and no cache, plus `getAll` of all users. For 5,000 students x 30 KCs this is about 150,000 reads per teacher view. | A teacher refreshing a class costs real money and takes seconds. Vercel time-out risk. | Maintain a `classStats/{classId}` rollup (increment on evidence), and read per-student summaries instead. Cache for 60s. | M |
+| H8 | Data model | lib/activity/server.ts:48-62 | `evidence` is read with `where uid == X limit(1500)` and no `orderBy`, so the 1,500 returned are arbitrary, not the latest, and the backfill silently undercounts for heavy users. Also unbounded evidence growth: one doc per answer, never pruned. | Wrong heatmap and streak display for active students. Storage grows without a TTL. | `orderBy createdAt desc`. Drop the backfill after migration. Add a Firestore TTL policy on evidence older than 1 year. | S |
+| H9 | Data model | app/api/study/evaluation/route.ts:35 and lib/mistakes/store.ts:105 | `mastery where uid limit(60)` with no order, so the 60 chosen are arbitrary. Mistakes limit(300). Evaluation is built from a random sample of the student's data. | Evaluation can omit the student's actual weakest topics. | Order by pL ascending and take the weakest 40. | S |
+| H10 | Billing | lib/billing/activate.ts:15-30 | `pay.exists` returns false but the function discards the reason, so a failed activation (user doc missing, `!user.exists`) is indistinguishable from a duplicate and the webhook still returns OK (verify route.ts). Payment is recorded only in the same transaction, which is good, but a paid user with a missing doc is lost with no alert. | Customer pays and gets nothing, with no trace. | Return a typed result and write to `paymentsOrphaned` and alert. | S |
+| H11 | Billing | lib/billing/paystack.ts:46 | Only `amount >= price` is checked (an overpay is accepted and gets the same term). No reconciliation job against Paystack. School (institution) billing per student is not in lib/billing (only per-user plans). | The business model (school pays about 4,000 per student per term) has no matching billing entity. | Add `schoolSubscriptions` with seat counts, invoices and seat enforcement. Add a daily reconcile job. | L |
+| H12 | Deployment | vercel.json:3-5 vs app/api/jobs/* | Only 2 crons are declared (streak-reminders, goals/reminders). `jobs/resume`, `jobs/session-reminders`, `jobs/weekly-finalize` exist but are not scheduled on Vercel (they depend on the Coolify scheduler in docs/SELF-HOSTING.md section 4). `goals/reminders` is not in jobs/. | Weekly finalize and the deferred "resume after AI daily limit" work (router.ts:81-86 promises analysis later) never run on Vercel. | Declare all crons in vercel.json or one scheduler abstraction. Add a test that every `app/api/jobs/*` has a schedule. | S |
+| H13 | Deployment | lib/library/storage.ts:12-35 | Library files use the local disk (`/data/library`) on Coolify, a bucket on Vercel, selected by probing at runtime and cached forever in a module variable. A file written on one host is invisible to the other. A failed first probe pins "none" for the instance lifetime. | Data split across hosts. Redeploy without a volume loses files. | One storage interface, a bucket in both hosts, an explicit `STORAGE_DRIVER` env, and migrate. | M |
+| H14 | Hot document | lib/ai/openrouter-spend.ts:36-52 | Every AI call increments `aiSpend/{day}` with `FieldValue.increment` in 5 fields. A single document has a sustained write limit of about 1/second. | Contention and dropped counts during exam peaks (errors are swallowed at line 54). Spend cap becomes inaccurate. | Sharded counters (N sub-docs) or buffer per instance and flush. | M |
+| H15 | Code health | app/(app)/admin/page.tsx (1,924), past-questions/page.tsx (1,822), notebook/page.tsx (1,519), read/page.tsx (1,466), schools/page.tsx (1,304), interactive-note.tsx (1,134), kinetic-formula.tsx (1,022) | Giant client components. Admin page ships all tabs to every admin. | Slow hydration, unreviewable diffs, regressions. | Split by tab or route, with `next/dynamic` per tab and server components for data. | L |
+
+### Medium
+
+| ID | Area | File:line | What is wrong | Impact | Fix | Effort |
+|---|---|---|---|---|---|---|
+| M1 | AI router size | lib/ai/router.ts (1,227 lines) | Provider calls, caching, quota, DNA injection and chain logic in one file with the cache-write block copy-pasted at lines 606, 715, 776, 915, 1040, 1111. | Bugs get fixed in one copy only. | Extract `withCache`, `callGemini`, `callGroq` and `chain` modules. | M |
+| M2 | Cache | router.ts:651-660, 606-607 | `aiCache` documents have no TTL, no versioning of prompt or model, and cache writes are fire-and-forget `.catch(()=>{})`. Cache key is caller-supplied, so a prompt edit keeps serving stale answers. | Stale or wrong educational content persists forever. Unbounded collection. | Hash (task, prompt version, prompt, schema) into the key. Add `expiresAt` and a Firestore TTL policy. | S |
+| M3 | Module state | router.ts:163-187 (cachedDynamicModels) and api-key.ts | Admin model config is cached per instance for 10s. Pause switch reads `getSiteConfig` on every call. | Inconsistent behaviour across instances for about 10s. Extra reads. | Acceptable, but add a version stamp and document. | S |
+| M4 | Streaming | lib/ai (no generateContentStream use found), app/api/ask, tutors | No streaming responses for tutor chat. The user waits for the whole generation, plus retries. | Poor perceived latency on slow Nigerian mobile networks. | Stream via `ReadableStream` with a mid-stream error frame, and settle quota on close. | M |
+| M5 | Error handling | router.ts:1134-1142 | "Only blame quota when quota was actually the problem" is good, but errors lose provider detail (masked), and there is no error-code taxonomy shown to the client for retry vs contact. | Support cannot triage. | Return a stable `AI_*` code set plus a request id. | S |
+| M6 | Adaptive practice | lib/practice/bank.ts:228-255 `pickForLearner` | Question selection is unseen-first then oldest-seen, shuffled. It ignores the student's mastery, the item difficulty and the student's mistakes. Only the hint scaffold (learner-dna.ts) adapts through the prompt. | The "adaptive" claim is mostly cosmetic for practice. | Select by target success rate about 70 percent using KC pL and item difficulty (store item stats), and prioritise the student's wrong-answer topics. | M |
+| M7 | Adaptive | lib/adaptive/learner-dna.ts:122-200 | The directive is inferred from simple thresholds (pace profile, scaffold). It is injected into prompts, but there is no measurement that it improves outcomes. | Unproven benefit and extra prompt tokens on every call. | A/B using lib/experiments and track later-attempt correctness. | M |
+| M8 | Diagnostic | app/api/diagnostic/[sessionId]/answer/route.ts:82 | Diagnostic uses `DEFAULT_BKT_PARAMS` instead of the KC's own params (apply.ts uses `safeBktParams(kc.bkt)`). | Two mastery numbers for the same KC. | Share one function. | S |
+| M9 | Day boundaries | lib/evidence/apply.ts:95,110,150,173 | `new Date().toISOString().split("T")[0]` is the UTC day. Nigeria is UTC+1, so the "30 per day" and streak boundaries fall at 1am local. Four separate copies. | Daily caps and streaks reset at the wrong hour. | One `dayIdFor(tz)` helper (lib/game/quests has one). | S |
+| M10 | Heatmap | heatmap/route.ts:130-150 | Unattempted KCs are shown as `pL0` (0.2) and counted into `averagePL`, so a student who did nothing scores 20 percent. Thresholds 0.7 and 0.4 are hard-coded and differ from `STRUGGLING_THRESHOLD`. `streakDays || 1` invents a streak. | Teacher sees fake data and cannot tell "not started" from "weak". | Add status `not_started`. Exclude it from averages. Import thresholds from bkt/engine. | S |
+| M11 | Privacy | heatmap/route.ts:97-104 | Returns every student's email to the teacher. | Over-exposure of child contact data. | Return displayName and an opaque id only. | S |
+| M12 | Evidence write | lib/evidence/apply.ts (single transaction) | Each answer is a transaction touching `users/{uid}` (xp) and the mastery doc, and the class `enrollment`. `users/{uid}` becomes a hot document if parallel writes (xp, quota, streak, plan) all hit it. | Transaction retries and 409s on busy students. | Move xp and quota counters to subdocuments. | M |
+| M13 | Indexes | firestore.indexes.json (about 30 entries for about 227 collections) | Queries such as `quotaReservations(uid,status)`, `enrollments(classId,status)`, `mistakes(uid)` rely on single-field auto indexes; composite ones are not all declared (verify with a query audit). | Runtime FAILED_PRECONDITION on first use in production. | Generate the index list from a query inventory in CI. | M |
+| M14 | N+1 | heatmap/route.ts:135 and evaluation/route.ts:38-41 | The evaluation route does `getAll` of up to 40 KC docs per request and per student. The heatmap fetches users with `getAll` (good) but not in chunks (limit per call). | Large classes fail. | Chunk `getAll` by 300. | S |
+| M15 | Coverage | lib/evidence/apply.ts, lib/bkt/propagate.ts, app/api/classes/[id]/heatmap | The core scoring path `applyEvidence` has no test file beside it (only bkt/engine and propagate tests are present). There is no heatmap test and no quota concurrency test (reservation.test.ts exists but is shallow). | Regressions in scoring go unseen. | See the test list in section 4. | M |
+| M16 | Observability | `console.warn` / `console.error` throughout lib/ai and app/api | There are no structured logs, no request id, no error tracker (no Sentry in package.json), and `app/(app)/error.tsx` is missing (only root error.tsx and global-error.tsx exist). A client-errors route exists. | Cannot diagnose production issues or see AI failure rates. | Add pino-style JSON logs, Sentry, per-segment error boundaries, and AI call logging (task, model, ms, tokens, outcome). | M |
+| M17 | Dead code | docs/ (many, such as ANTIGRAVITY_CRITICAL_FIXES_AND_ROADMAP.md at root), lib/ with about 90 top-level domains (quest/quests, streak/streaks, notebook/notebooks, exam/exams, community/communities, card/cards, kc/learning) | Near-duplicate modules with singular and plural names. Probably overlapping logic. | Confusion and divergence. | Run `knip`, merge or delete. | M |
+| M18 | Dependency | circular imports (verify with `madge`; not installed) | Possible cycles between lib/ai/router, quota/guard, billing/config and config/site (guard imports billing/config, which may import config/site, which router imports). | Fragile module init. | Add `madge --circular` to CI. | S |
+| M19 | Performance | `"use client"` in 112 app files, the large pages in H15 | Data fetching happens in client components via API routes rather than server components. | Larger bundles and slower first paint on low-end phones and slow data. | Move read-only pages to server components. Use `next/bundle-analyzer`. | L |
+| M20 | Security | lib/ai/scrub.ts:40-48 | `sanitizeUntrustedPromptText` strips script tags but does not defend against prompt injection in uploaded documents (no delimiter or instruction hierarchy marker). | A student uploading a doc can steer grading or the tutor ("mark this correct"). | Wrap untrusted text in delimiters, instruct the model to treat it as data, and keep grading prompts apart from student text. | M |
+| M21 | Grading | lib/grading, task grading_high_stakes | AI grading of theory answers has no second opinion, no rubric-agreement metric, and no teacher override audit (verify). | Disputes with no evidence trail. | Store the rubric, prompt version and model with each grade. Allow teacher override. | M |
+
+### Low
+
+| ID | Area | File:line | What is wrong | Impact | Fix | Effort |
+|---|---|---|---|---|---|---|
+| L1 | Repo hygiene | repo root: ANTIGRAVITY_CRITICAL_FIXES_AND_ROADMAP.md, tsconfig.tsbuildinfo | Roadmap doc and a build artifact sit at the root. | Noise. | Move to docs/, gitignore the artifact. | S |
+| L2 | Pacer | lib/ai/pacer.ts:73 | After the timeout it "proceeds with a warning", so the pacer never actually blocks. | Hides overload. | Throw a typed 429 once the timeout is reached. | S |
+| L3 | Pacer default | pacer.ts:20 | Unknown model default RPM is 5 (15 for "lite"). | Arbitrary. | Take it from provider metadata. | S |
+| L4 | Weak id | lib/practice/bank.ts:40 `stableId` | Content-hash id (verify length). Collisions are unlikely but a 32-bit hash would collide at scale. | Possible duplicate or lost items. | Use SHA-1 truncated to 16 hex characters. | S |
+| L5 | FSRS | lib/fsrs/scheduler.ts:11-14 | `enable_fuzz` is on and default parameters are used, with no per-user optimisation. Unknown ratings default to Good (line 41). | A bad client string silently marks Good. | Reject unknown rating. | S |
+| L6 | Rate-limit fallback | lib/quota/guard.ts docs line 5-7 | The per-instance fallback when Firestore is unreachable permits per-instance bursts. | Weak under outage. | Accept, but alert. | S |
+| L7 | Docs sprawl | docs/ (about 30 folders and files) | Operational truth is spread over DEPLOY.md and docs/DEPLOY.md and DEPLOY.md at root. | Drift. | Consolidate. | S |
+| L8 | Fonts and images | next.config.ts (images config, verify) | Fonts and images not audited here. | Possible CLS and heavy images. | Audit with Lighthouse on a 3G profile. | S |
+| L9 | Streak default | heatmap/route.ts:105 | `u.streakDays || 1` invents data (see M10). | Cosmetic. | Use 0. | S |
+
+## 2. Deployment: Vercel versus Coolify
+
+| Concern | Vercel behaviour | Coolify behaviour | Source |
+|---|---|---|---|
+| Library files | Bucket if present, else fails 503 | Disk `/data/library` (needs a volume or files vanish on redeploy) | lib/library/storage.ts:12-35 |
+| Cron | Only 2 of the jobs declared | Needs an external scheduler for all (docs/SELF-HOSTING.md section 4) | vercel.json; app/api/jobs/* |
+| Fire-and-forget work | `void` promises can be frozen after the response | Runs normally | evidence/route.ts:36; quiz answer route:156 |
+| In-memory state (pacer buckets, dynamic model config, spend cache, language cache) | Per instance, short-lived, so ineffective | One long-lived process, so effective (and different) | lib/ai/pacer.ts; router.ts:163; openrouter-spend.ts:21-22 |
+| `maxDuration` 90 | Plan-dependent (Hobby limit lower) | No limit | evaluation/route.ts:14 |
+| Build | Normal output | `output: "standalone"` only when `SELF_HOST=1` | next.config.ts:64-65, Dockerfile |
+| NEXT_PUBLIC_* | Set in the project env | Baked at docker build via ARG, a wrong build means a wrong key | Dockerfile |
+| Two deployments, one Firestore | Shared | Shared | Both write the same `aiSpend`, quotas and crons, so duplicate cron firing is possible if both schedule |
+
+## 3. Proposed target architecture (under 300 words)
+
+One deployable (Vercel for web and API, Cloud Run or Coolify only for long jobs) with four internal layers.
+
+1. **AI gateway** (`lib/ai/gateway`): single entry `ai.run(task, ctx)` where `ctx = {uid, schoolId, classId}` is mandatory. It does policy (pause, caps), PII scrubbing, prompt-version cache with TTL, provider chain with a shared circuit breaker, per-call timeouts, and writes one `aiCalls` event (task, model, tokens, USD, outcome). Spend and quota are read from sharded counters keyed by school and student and term.
+2. **Learning core** (`lib/learning`): one `applyEvidence` pipeline: BKT with per-KC calibrated parameters, forgetting via FSRS stability, review scheduling, misconception log. Rollups (`classStats`, `studentSummary`) are updated at write time, so the teacher heatmap reads one doc per student.
+3. **Billing** (`lib/billing`): `plans`, `schoolSubscriptions` (seats, term, invoices) and `payments`, all changed in transactions, with a daily Paystack reconcile.
+4. **Platform**: one storage driver (bucket), one job scheduler (Vercel Cron or Cloud Scheduler calling the same signed endpoints), structured logs and Sentry, and CI gates (index check, route guards, circular check, bundle budget).
+
+UI: server components for reads, client islands for interaction, and no page above about 400 lines.
+
+## 4. Prioritised refactor order
+
+1. C1, C7, H1, H12: small safety fixes (required `userId`, `after()`, timeouts, crons). Days.
+2. C2 and H4: the `aiUsage` per student, school and term log plus naira cap. This unlocks pricing proof.
+3. C3: privacy position and central scrubbing, before any school pilot.
+4. Split lib/ai/router.ts (M1) behind the gateway, deleting the six cache copies.
+5. Learning core: fix C4, C5, M8, M9, M10, then add the `classStats` rollup (H7) and replace the heatmap query.
+6. Storage driver and a cron abstraction (H13, H12).
+7. Split admin/page.tsx, past-questions, notebook, read, schools (H15), starting with admin (tab by tab).
+8. Merge the singular and plural lib folders using knip (M17).
+9. Index audit and TTL policies (M13, M2, H8).
+10. School billing (H11).
+
+## 5. Ten most valuable tests to add
+
+1. `applyEvidence` transaction: not enrolled gives 403, flashcard cap 30, theory cap 5, lab 10-minute lock, the +100 XP bonus granted exactly once (concurrent calls with emulator).
+2. BKT property test: pL stays in [0.0001, 0.9999], monotone in correct answers, and the number of answers needed to reach 0.95 from pL0 is at least a stated minimum.
+3. Mastery decay and review scheduling (after C5): a mastered topic with no practice for 30 days drops below the mastered threshold.
+4. Quota concurrency: 20 parallel `reserveQuota` calls near the limit never exceed it; a failed call releases; a settle with no usage metadata is counted.
+5. `generateWithFallback` without `userId` is rejected (C1), and the pause switch and spend cap apply on every path.
+6. Router chain: a provider timeout (fake hung fetch) advances to the next model within the deadline; the total call count is capped under repeated 429s (retry storm).
+7. Paystack webhook and verify race: the same reference through both applies once; wrong currency, underpayment, a bad signature and a missing user doc are rejected or recorded as orphans; the plan term stacks correctly.
+8. Heatmap: unattempted KC is `not_started` and excluded from averages; a 500-student class makes a bounded number of reads; no emails in the response.
+9. Route authorisation matrix: for every `app/api/classes/[id]/*` route, a student, other-class teacher and non-enrolled user are denied (extends route-guards.test.ts to object-level access).
+10. Cron coverage: every `app/api/jobs/*` route has a schedule in vercel.json and rejects a bad `CRON_SECRET`; plus an AI-answer golden set (about 30 curriculum questions) asserting the answer key survives the second-model check (C6).
+
+## 6. Caveats
+
+- Provider terms (Gemini free tier training, Groq and OpenRouter retention) were not verified online; treat C3 as a required legal check, not a confirmed breach.
+- I did not run tsc, tests, madge or knip. Findings marked "(verify)" and M13, M18 need a tool run to confirm.
+- Not read in depth: lib/ai/structured/*, openrouter.ts internals, lib/grading, interactive-note and kinetic-formula components (sizes taken from line counts).
