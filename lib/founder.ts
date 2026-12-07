@@ -30,6 +30,7 @@ export function founderPerson(siteUrl: string) {
       { "@type": "EducationalOrganization", name: "Federal University of Technology, Owerri (FUTO)", url: "https://www.futo.edu.ng" },
       { "@type": "Organization", name: "Google Developer Groups on Campus, FUTO", url: "https://gdg.community.dev/gdg-on-campus-federal-university-of-technology-owerri-nigeria/" },
       { "@type": "Organization", name: "IEEE FUTO Student Branch" },
+      { "@type": "Organization", name: "IEEE Engineering in Medicine and Biology Society (EMBS), Region 8" },
     ],
     description: `${FOUNDER_NAME}, also written Shamaryah Udeakpu, is a Nigerian mechatronics engineering student, software developer, emerging researcher and creative writer. He works across AI, robotics and embedded systems, and founded Sunroot (Sunrootlearn).`,
     image: `${siteUrl}/ceo.jpg`,

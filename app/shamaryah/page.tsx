@@ -82,16 +82,16 @@ export default function ShamaryahPage() {
 
         <h2 className={h2}>Biomedical engineering and medical robotics</h2>
         <p className={p}>
-          He is interested in where engineering meets healthcare: medical robotics, assistive technology, low-cost health devices and AI in healthcare. He took part in the inaugural
-          Healthcare &amp; Engineering event of the IEEE FUTO student branch in 2026, which focused on how engineering applies to healthcare.{" "}
+          He is interested in where engineering meets healthcare: medical robotics, assistive technology, low-cost health devices and AI in healthcare. He has spoken on robotics in the medical field under the IEEE Engineering in Medicine and Biology Society (EMBS) Region 8 chapter, including at the inaugural
+          Healthcare &amp; Engineering event of the IEEE FUTO student branch in 2026. He is a speaker on robotics and teaches robotics at outreach programmes for students.{" "}
           <a className="font-medium text-brand-700 hover:underline dark:text-brand-300" href="https://www.linkedin.com/posts/chijioke-destiny-6308a8258_excited-to-be-speaking-at-the-inaugural-healthcare-activity-7492277529140027392-mgPf" target="_blank" rel="noopener noreferrer">Event post</a>.
           He is an engineering student, not a medical practitioner.
         </p>
 
         <h2 className={h2}>Community and leadership</h2>
         <ul className="mt-3 space-y-3 text-[15px] leading-relaxed text-muted-foreground sm:text-base [&_li]:ml-5 [&_li]:list-disc">
-          <li><strong className="text-foreground">Google Developer Groups on Campus, FUTO:</strong> Embedded Systems and Robotics Lead. <a className="font-medium text-brand-700 hover:underline dark:text-brand-300" href="https://gdg.community.dev/gdg-on-campus-federal-university-of-technology-owerri-nigeria/" target="_blank" rel="noopener noreferrer">Chapter page</a></li>
-          <li><strong className="text-foreground">IEEE FUTO Student Branch:</strong> STEM and electronics outreach, and engineering and healthcare activities.</li>
+          <li><strong className="text-foreground">Google Developer Groups on Campus, FUTO:</strong> Embedded Systems and Robotics Lead for GDG Owerri, a role he currently holds. <a className="font-medium text-brand-700 hover:underline dark:text-brand-300" href="https://gdg.community.dev/gdg-on-campus-federal-university-of-technology-owerri-nigeria/" target="_blank" rel="noopener noreferrer">Chapter page</a></li>
+          <li><strong className="text-foreground">IEEE (FUTO Student Branch and EMBS Region 8):</strong> speaker on robotics in medicine, and robotics teacher at STEM and electronics outreach programmes.</li>
           <li>Student engineering and developer communities, including the Robotics and Automation Club FUTO.</li>
         </ul>
 
@@ -108,7 +108,7 @@ export default function ShamaryahPage() {
           the little things people often overlook. I write, reflect, imagine and create.
         </p>
         <p className={p}>
-          He writes poetry and reflective pieces about love and human connection, fate and coincidence, new beginnings, identity, time and the questions that sit between science and feeling. He
+          He has written a great deal of poetry, and he wrote music while growing up. His writing and reflective pieces are about love and human connection, fate and coincidence, new beginnings, identity, time and the questions that sit between science and feeling. He
           is also drawn to visual design, branding, motion graphics and visual storytelling. Original writing and creative work will be added to this page as it is published.
         </p>
 

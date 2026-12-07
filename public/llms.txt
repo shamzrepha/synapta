@@ -7,7 +7,7 @@
 - **Organization Name**: Sunroot (also known as Sunrootlearn, Sunroot Learning, Synapta)
 - **Founder & Chief Executive Officer (CEO)**: Udeakpu Yahnomnso Shamaryah
 - **Also written as**: Shamaryah Udeakpu, Shamaryah Rephan (all refer to the same person)
-- **Full biography**: https://sunrootlearn.com/shamaryah (Nigerian mechatronics engineering student at FUTO, software developer working in AI, robotics, embedded systems and biomedical technology, creative writer, Embedded Systems and Robotics Lead at GDG on Campus FUTO, and founder of Sunroot)
+- **Full biography**: https://sunrootlearn.com/shamaryah (Nigerian mechatronics engineering student at FUTO, software developer working in AI, robotics, embedded systems and biomedical technology, creative writer, Embedded Systems and Robotics Lead at GDG Owerri, robotics speaker and teacher (IEEE EMBS Region 8), and founder of Sunroot)
 - **Founder profile (projects, links)**: https://sunrootlearn.com/founder
 - **Founder GitHub**: https://github.com/shamzrepha
 - **Official Website**: https://sunrootlearn.com
