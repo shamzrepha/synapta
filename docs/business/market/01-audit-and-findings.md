@@ -27,7 +27,7 @@ Status: working document. Nothing here is final. Labels: **VERIFIED** (read from
 2. **₦4,000 is much higher than published competitor prices** (about 4 to 13 times per-student rates of school-management tools). They sell a different product, so this is not an error, but a proprietor will compare. See `03-competitors.md`.
 3. **Privacy page says users 16 and over may sign up alone.** The NDPA commentary I found says consent from a parent or guardian is needed for children, commonly under 18. A secondary-school product mostly serves under-18s. This needs a lawyer's view and probably a change to the sign-up and school flow. The privacy page also still has a TODO about confirming the privacy@ email address works.
 4. **AI provider terms.** The app's model registry is built around Gemini's free quota ("highest free quota"), plus Groq and OpenRouter. If production calls run on a free tier, the provider's terms may allow using the data to improve its models. Children's learning data should not go there. Confirm the paid-tier and data-use settings for every provider before any school pilot.
-5. **Payment fees are small.** The 1.5% figure is right, One lump payment per school means and one lump payment per school caps the fee at ₦2,000. The real cost drivers are AI and your time, not fees.
+5. **Payment fees are small.** The 1.5% figure is right, and one lump payment per school caps the fee at ₦2,000. The real cost drivers are AI and your time, not fees.
 
 ## 4. Product feature truth table (from the repository, 7 Dec 2026)
 
