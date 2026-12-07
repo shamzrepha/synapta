@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireUser, handleAuthError } from "@/lib/auth/requireUser";
 import { assertClassAccess } from "@/lib/auth/classAccess";
 import { adminDb } from "@/lib/firebase/admin";
+import { stripTeacherOnly } from "@/lib/teacher/studentView";
 
 export const runtime = "nodejs";
 
@@ -26,7 +27,8 @@ export async function GET(
         const data = d.data() as Record<string, unknown>;
         return {
           id: d.id,
-          ...data,
+          // students never receive the marking scheme, model answers or the teacher's private notes
+          ...(isOwnerOrAdmin ? data : stripTeacherOnly(data)),
           status: (data.status as string) || "draft",
           createdAt: (data.createdAt as { toDate?: () => Date })?.toDate ? (data.createdAt as { toDate: () => Date }).toDate().toISOString() : null,
           updatedAt: (data.updatedAt as { toDate?: () => Date })?.toDate ? (data.updatedAt as { toDate: () => Date }).toDate().toISOString() : null,

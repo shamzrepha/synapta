@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { csvCell } from "./csv";
-import { canManageSchool, canAssignTeachers, membershipFor, sponsorshipPatch, makeSchoolCode } from "./policy";
+import { canManageSchool, canRegisterMembers, canAssignTeachers, membershipFor, sponsorshipPatch, makeSchoolCode } from "./policy";
 
 describe("csvCell", () => {
   it("neutralises spreadsheet formulas in names and topics", () => {
@@ -66,5 +66,14 @@ describe("school codes", () => {
     expect(makeSchoolCode("Be")).toMatch(/^SCH-BEX-\d{6}$/);
     const set = new Set(Array.from({ length: 30 }, () => makeSchoolCode("Unilag")));
     expect(set.size).toBeGreaterThan(25);
+  });
+});
+
+describe("canRegisterMembers", () => {
+  it("lets a platform admin or a verified school add accounts, but not a self-created school", () => {
+    expect(canRegisterMembers({ uid: "a", role: "admin" }, {})).toBe(true);
+    expect(canRegisterMembers({ uid: "p", role: "student" }, { principalUid: "p", verified: true })).toBe(true);
+    expect(canRegisterMembers({ uid: "p", role: "student" }, { principalUid: "p" })).toBe(false);
+    expect(canRegisterMembers({ uid: "p", role: "student" }, { principalUid: "p", verified: "true" })).toBe(false);
   });
 });

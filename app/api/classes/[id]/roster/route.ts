@@ -12,7 +12,7 @@ export async function GET(
   try {
     const { id } = await params;
     const caller = await requireUser(req, ["teacher", "admin"]);
-    const access = await assertClassAccess(caller, id, "view");
+    const access = await assertClassAccess(caller, id, "mutate");
     const classData = access.classData;
 
     // 1. Fetch Teacher info (owner + co-teachers)

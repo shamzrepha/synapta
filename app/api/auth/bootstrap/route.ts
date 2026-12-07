@@ -111,11 +111,8 @@ export async function POST(req: NextRequest) {
 
     if (!userDoc.exists) {
       // Create fresh user profile
-      const defaultTokenLimit = grantAdmin
-        ? 1_000_000
-        : roleRequest === "pending"
-        ? env.TEACHER_TOKEN_LIMIT
-        : env.STUDENT_TOKEN_LIMIT;
+      // a teacher request gets the student limit until an admin approves it (the approval raises it), so nobody can pick a bigger AI budget at sign-up
+      const defaultTokenLimit = grantAdmin ? 1_000_000 : env.STUDENT_TOKEN_LIMIT;
 
       userData = {
         uid,

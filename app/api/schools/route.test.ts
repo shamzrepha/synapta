@@ -162,9 +162,9 @@ describe("school portal authorization and privacy", () => {
     const res = await post({ action: "register_members", schoolId: sid, role: "teacher", identifiers: ["free1"] });
     expect(res.status).toBe(403);
     expect(store.get("users/free1")?.role).toBe("student");
-    // a principal may still invite students
-    const ok = await post({ action: "register_members", schoolId: sid, role: "student", identifiers: ["typed"] });
-    expect(ok.status).toBe(200);
+    // an unverified school cannot add other people's accounts at all; students join with the invite code
+    const blocked = await post({ action: "register_members", schoolId: sid, role: "student", identifiers: ["typed"] });
+    expect(blocked.status).toBe(403);
   });
 
   it("a teacher can register students but cannot make someone a teacher", async () => {
