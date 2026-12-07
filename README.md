@@ -11,6 +11,15 @@
 
 ---
 
+## Hackathon: #BuildHybridAI
+
+Sunroot's Study Buddy uses Firebase AI Logic **hybrid inference**: Gemini Nano on the student's device when possible, cloud Gemini otherwise. Details, architecture and limits: [`docs/HYBRID-AI.md`](docs/HYBRID-AI.md).
+
+- Live: https://sunrootlearn.com (sign in, then open `/offline`)
+- Try it: desktop Chrome 139+, enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, relaunch, tap **Enable on-device AI**, then ask in **Auto**. The badge shows where each answer really ran.
+
+---
+
 ## 🌟 Key Architecture & Capabilities
 
 1. **Student Cognitive Digital Twin (Bayesian Knowledge Tracing)**
