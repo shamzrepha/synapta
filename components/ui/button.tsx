@@ -5,21 +5,21 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  // flat, precise controls: no gradient, no glow, no press-scale; a clear focus ring
-  "inline-flex max-w-full items-center justify-center gap-2 whitespace-normal text-center sm:whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 select-none",
+  // glossy / glass controls with press feedback; a clear focus ring
+  "inline-flex max-w-full items-center justify-center gap-2 whitespace-normal text-center sm:whitespace-nowrap rounded-xl text-sm font-medium transition-[colors,transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 select-none",
   {
     variants: {
       variant: {
-        default: "bg-brand-600 text-white hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-600 font-semibold",
-        secondary: "border border-slate-200 bg-slate-100 text-slate-900 hover:bg-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700",
-        outline: "border border-slate-300 bg-transparent text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800",
+        default: "btn-gloss text-white font-semibold",
+        secondary: "btn-glass text-slate-900 dark:text-slate-100",
+        outline: "btn-glass text-slate-900 dark:text-slate-100",
         ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100",
-        destructive: "bg-rose-600 text-white hover:bg-rose-700 font-semibold",
-        amber: "bg-amber-400 text-slate-950 hover:bg-amber-300 font-semibold",
+        destructive: "bg-gradient-to-b from-rose-500 to-rose-700 text-white font-semibold shadow-[0_1px_0_rgb(255_255_255/0.3)_inset,0_6px_16px_-4px_rgb(225_29_72/0.5)] hover:brightness-105 active:scale-[0.985]",
+        amber: "bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-semibold shadow-[0_1px_0_rgb(255_255_255/0.5)_inset,0_6px_16px_-4px_rgb(245_184_58/0.55)] hover:brightness-105 active:scale-[0.985]",
       },
       size: {
         default: "px-4 py-2 min-h-[44px] md:min-h-[40px]",
-        sm: "rounded-md px-3 py-1.5 text-xs min-h-[36px]",
+        sm: "rounded-lg px-3 py-1.5 text-xs min-h-[36px]",
         lg: "px-5 py-2.5 text-sm min-h-[44px]",
         icon: "h-10 w-10 min-h-[44px] min-w-[44px] md:min-h-[40px] md:min-w-[40px]",
       },

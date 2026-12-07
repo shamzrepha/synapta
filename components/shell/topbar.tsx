@@ -49,7 +49,7 @@ export function Topbar() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-[45] flex h-14 md:h-16 w-full items-center justify-between gap-2 border-b border-border bg-card px-3 md:px-4">
+    <header className="sticky top-0 z-[45] flex h-14 md:h-16 w-full items-center justify-between gap-2 glass border-x-0 border-t-0 px-3 md:px-4">
       {/* Left: brand on phones (sidebar is hidden there), search from sm up */}
       <div className="flex items-center gap-2 min-w-0 flex-1">
         {canGoBack && (
