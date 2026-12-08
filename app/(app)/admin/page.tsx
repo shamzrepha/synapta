@@ -679,6 +679,9 @@ export default function AdminConsolePage() {
           <Link href="/admin/feedback">
             <Button variant="outline" size="sm" className="text-xs">Feedback</Button>
           </Link>
+          <Link href="/admin/outreach">
+            <Button variant="outline" size="sm" className="text-xs">School outreach</Button>
+          </Link>
           <Link href="/admin/reps">
             <Button variant="outline" size="sm" className="text-xs">Course reps</Button>
           </Link>
